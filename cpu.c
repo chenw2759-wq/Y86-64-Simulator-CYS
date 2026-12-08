@@ -26,7 +26,7 @@ static const Format FORMAT[] = {
     [I_RMMOVQ] = {0, 1, 0, 1}, 
     [I_MRMOVQ] = {0, 1, 0, 1},
     [I_ALU]    = {3, 1, 1, 0}, 
-    [I_JXX]    = {6, 0, 0, 1}, 
+    [I_JMP]    = {6, 0, 0, 1}, 
     [I_CALL]   = {0, 0, 0, 1},
     [I_RET]    = {0, 0, 0, 0},
     [I_PUSHQ]  = {0, 1, 0, 0},
@@ -207,7 +207,7 @@ void execute(CPU *cpu)
         e=a;
         cpu->cnd=check_cond(cpu,cpu->ifun); /* 看看条件是否成立（按照条件码来），决定写回阶段是否真的传送 */
         break;
-    case I_JXX:   //不算val_E，jXX不需要ALU的结果，只根据条件决定下一条数据去哪。
+    case I_JMP:   //不算val_E，jXX不需要ALU的结果，只根据条件决定下一条数据去哪。
         cpu->cnd=check_cond(cpu,cpu->ifun); /* 决定 update_pc 是否跳转 */
         break;
     case I_IRMOVQ:
@@ -277,8 +277,8 @@ void update_pc(CPU *cpu)
     case I_CALL:
         cpu->pc = cpu->valC;
         break;
-    case I_JXX:
-        cpu->pc = cpu->cnd ? cpu->valC : cpu->valP;
+    case I_JMP:
+        cpu->pc = cpu->cnd ? cpu->valC:cpu->valP;
         break;
     case I_RET:
         cpu->pc = cpu->valM;
@@ -320,7 +320,7 @@ static void on_executed(const CPU *cpu)
     count.executed++;
     if (loaded != RNONE && (loaded == src_a(cpu) || loaded == src_b(cpu)))  //如果加载了，且要读的刚好是上一条加载的
         count.load_use++;
-    if (cpu->icode == I_JXX && !cpu->cnd) 
+    if (cpu->icode == I_JMP && !cpu->cnd) 
         count.mispredict++;   //关注错误预测
     if (cpu->icode == I_RET)   //错误返回
         count.ret++;
